@@ -1,41 +1,70 @@
-> This guide describes the separately assembled Windows package. The source folder does not include its model or runtime.
+> This guide describes the separate portable package, not the source repository.
 
-# mjai — Windows guide
+# mjai — Windows setup
 
 [繁體中文](windows.md) · [简体中文](windows.zh-Hans.md) · English
 
-The Windows x64 package includes the model, Python, ONNX Runtime, bridge and Chrome extension. Keep the entire folder together. Windows 10 or 11 x64 and Google Chrome are required. The bridge is cross-compiled and has not yet been tested on Windows.
+mjai displays AI suggestions on Mahjong Soul's web page and offers opt-in autoplay, off by default. Requires **Windows 10 or 11 x64 and Google Chrome**. The bridge was cross-compiled and has not been tested on a Windows computer. The package includes the model, Python, ONNX Runtime, bridge and Chrome extension; normal use does not require Rust. Keep the whole folder together.
 
-## First setup
+## Account and game-rule risks
 
-1. Extract the entire folder to a writable location, such as Documents. Do not run it inside a ZIP.
-2. Open Chrome and double-click `Start-mjai.bat`. The launcher checks the environment and model.
-3. Choose 1. In Chrome's extensions page, enable Developer mode, select Load unpacked and choose the `extension` folder.
-4. Return to the launcher and press Enter. It tries to detect and remember the extension ID. If detection fails, copy the ID from the extension card and paste it once.
-5. Keep the launcher open, use the same Chrome profile, reload Mahjong Soul and start a four-player game.
+**Autoplay and real-time AI assistance may violate the rules or terms of your Mahjong Soul server and may lead to restrictions, suspension, or a permanent account ban.** Check the current rules for your server and any tournament before installing or using mjai, and decide whether to accept that risk. Practice mode does not necessarily exempt an account from those rules. The [Japanese server's terms](https://mahjongsoul.com/terms_of_service) apply to Japan; other servers can have different terms. mjai is an independent project, not an official Mahjong Soul product.
 
-## Using mjai
+**Chrome permission:** the extension declares `debugger` as a required permission at installation, even when autoplay is off. This is a powerful browser permission that can attach to and control tabs and access their data. The current implementation attaches to the game tab when trying the highlight-click fallback; Chrome may display a debugging banner. Review [Chrome's permissions documentation](https://developer.chrome.com/docs/extensions/reference/permissions-list) and install only an extension you trust. Unchecking autoplay does not revoke the extension permission; disable or remove the extension in Chrome to revoke its access.
 
-Start the launcher and choose 1. Press Ctrl+C when finished. Choose 2 to change the extension ID or 3 to check the environment again. If port 23410 is occupied, close the previous mjai bridge first.
+## First-time setup
 
-Use **語言 / 语言 / Language** in the HUD to select Traditional Chinese, Simplified Chinese or English. Chrome remembers the choice. The recommended tile and danger displays have independent switches. Choose black-green, white or pastel pink-blue in the theme menu.
+1. Extract the entire package to a writable location such as Documents; do not run it inside the ZIP. Open Chrome and double-click `Start-mjai.bat`.
+2. The launcher checks the environment and model. Choose **1**, then select a model or press Enter to use the last selection.
+3. Follow the prompt to Chrome's extensions page, enable **Developer mode**, choose **Load unpacked**, and select this package's `extension` folder. Review the `debugger` permission described above.
+4. Return to the launcher and press Enter. It tries to detect and save the extension ID; if detection fails, copy the ID from the extension card and paste it. Use the same Chrome profile for the game.
+5. Leave the launcher running, open or refresh Mahjong Soul and start a four-player game. If the HUD is missing, see troubleshooting below.
 
-Green marks a recommendation. Danger marks are initially off. Red indicates high estimated risk and orange medium estimated risk, based on riichi, open melds, discards and visible tiles. If a recommendation is also dangerous, its green outline displays a colored warning. Unmarked tiles can still deal in.
+Disable an older HUD extension to avoid duplicate overlays.
 
-Drag the HUD title to move it, use − and + to resize, and ▾ to collapse it. Markers remain visible while collapsed. Reset position and size from the HUD. If a marker is misaligned, use Adjust highlight and align the yellow previews with the first tile and rightmost action button.
+## Daily use, updates and stopping
 
-Choose Default, CallManiac or SuperTurtle under AI style. Intensity ranges from 0 to 2, with 1 as default. Zero uses the original Mortal decision. Changes apply at the next decision.
+Open the launcher and choose **1**. Choose **2** to update the extension ID or **3** to rerun environment checks. After moving the package or changing Chrome profiles, reload `extension` and update the ID if needed. After updating extension files, reload the extension in Chrome and refresh the game page. Press **Ctrl+C** in the launcher to stop the bridge.
 
-## Troubleshooting
+The ID and chosen model are saved locally in `.mjai-settings.json`. If port `23410` is already in use, close the other bridge first; the launcher will not stop it automatically. Finding the ID does not prove the game is connected: a suggestion requires live game-state data.
 
-If the HUD is missing, enable the extension in the same Chrome profile, leave the launcher running and refresh the game. If the game state is incomplete, refresh to request recovery or wait for a new round. If the package moves or the Chrome profile changes, reload the extension and use launcher option 2. To apply updated extension files, reload the extension and refresh the game. Autoplay is optional and disabled by default.
+## Temporary autoplay and highlight fallback
+
+Autoplay is **off by default**. Checking **Enable autoplay** in the HUD allows the extension to attempt game operations based on AI recommendations, normally after a random **1–3 second** delay; it can act sooner if time is short. Unchecking blocks later automated submissions, but an operation already sent cannot be recalled. Manual actions or recoverable errors do not necessarily clear the checkbox; uncheck it yourself to stop and watch the screen.
+
+The extension tries to match riichi discards and multiple chi choices to currently available operations, including red fives. If a discard or win is unconfirmed, it may use Chrome `debugger` to click the current visible green outline and await a game event; it may click a tile a second time to confirm. Neither the highlight nor fallback is **guaranteed**: game updates, latency, missing state, misalignment or input failure can cause a wrong or missed operation or a timeout. A decision may be skipped if its state cannot be verified. If the HUD reports an unconfirmed action, take over and check the game state; do not rely on autoplay unattended. Keep the game tab and launcher open and the computer awake. Consider testing only where the server rules permit; practice mode does not guarantee freedom from account risk.
+
+## HUD, suggestions and risk markers
+
+A green outline can mark the recommended discard, action button or an identifiable native multi-choice chi option; an unidentifiable choice may not get a highlight. Positions are estimated; check the text and tiles too. If misaligned, choose **Adjust highlight**, align the yellow previews to the first hand tile and the rightmost action button, and finish adjustment.
+
+Recommendation and danger displays have independent switches. Danger markers are off by default: red means estimated high risk and orange medium risk, based on opponents' riichi, open melds, discards and visible tiles. A dangerous recommendation keeps a green outline with a colored warning. Unmarked tiles, genbutsu and suji do not guarantee safety.
+
+Drag the HUD title to move, use − / + to resize and ▾ to collapse; tile markers remain visible while collapsed. Reset position and size in the HUD. Use **語言 / 语言 / Language** for Traditional Chinese, Simplified Chinese or English, and select black-green, white or pastel pink-blue themes. Chrome saves these preferences.
+
+## AI styles and intensity
+
+- **Default** uses the original Mortal decision.
+- **CallManiac** favors calls and isolated terminals/honors, checks plausible yaku routes and shanten, checks scoring waits near tenpai and takes a win first. Its conservative early-hand guard can miss valid yaku and cannot guarantee a future win.
+- **SuperTurtle** favors safer-looking discards and discourages riichi and calls after opposing riichi or in late game.
+
+Intensity ranges from 0 to 2, default 1. At 0 all styles use the original Mortal decision. Changes apply at the next decision. These are heuristic preferences and do not guarantee speed or safety.
 
 ## Choose or import a model
 
-Choose 1, then select a model by number or press Enter to use the last selection. Choose A to import: drag an ONNX file into the terminal and press Enter. The launcher tests compatibility and stores a copy in `model/imported/`. It preserves existing models and remembers your choice. Select Q to return. Only self-contained compatible Mortal v4 ONNX models are supported.
+Choose launcher option **1**, select a model by number or press Enter for the last selection. Choose **A** to import: drag a self-contained ONNX file into the terminal and press Enter; **Q** returns. The launcher validates it and saves a copy under `model/imported/`, retaining existing models and remembering the choice. Only compatible self-contained Mortal v4 ONNX models are supported: `obs [1,1012,34]`, `mask [1,46]` → `q [1,46]`. If import fails, check the format, compatibility and file permissions.
 
-## Temporary autoplay
+## Troubleshooting
 
-Check **Enable autoplay** in the HUD to follow AI decisions; clear it to block all further automated submissions. Normally actions wait randomly for 1–3 seconds. When little time remains, a still-valid highlighted recommendation is sent immediately. If a discard or win is not confirmed in time, the extension uses Chrome’s debugger permission to click the current visible highlight. For discards, it can confirm the selected tile with a second click if the game has not yet sent an operation. The HUD reports confirmation from the game event. Chrome may briefly display a debugging notice. The checkbox stays enabled across manual moves and recoverable errors; a decision is skipped if its game state cannot be verified. A submission already sent cannot be recalled. Keep the game page open and the computer awake.
+- **No HUD or suggestion:** keep the launcher running, enable this package's extension in the same Chrome profile and refresh the game. Use menu **2** if the ID changed.
+- **Missing game state:** refresh to request reconnect history; if the game does not provide complete history or the state is unsupported, wait for a new round.
+- **Misaligned highlight / autoplay does nothing:** uncheck autoplay and take over first. Calibrate as above and check the game tab, launcher and permissions. The fallback may still fail; do not assume a discard or win was sent.
+- **Port in use:** stop the other mjai bridge before choosing **1** again; do not stop unrelated applications.
+- **Game will not load:** check network access and disable obsolete intercept scripts; existing proxy settings can remain enabled.
+- **Missing files / unsupported system:** extract the whole package again and inspect the launcher's checks.
 
-Compatibility with live Mahjong Soul games still needs verification. Test riichi and multiple chi choices in a computer practice game first.
+## Local data, technical details and licenses
+
+The bridge listens on `127.0.0.1:23410` by default and restricts connections to the configured Chrome extension origin. The extension forwards game actions and recovery messages needed for suggestions, not login tokens; current-round history is held in memory for recovery. Consider this local data handling as well as the `debugger` permission above.
+
+The Windows package includes its own Windows bridge, Python and ONNX Runtime. The source repository has the launcher sources under `windows/`. The supplied model's provenance and redistribution rights have not been established; verify your rights before use or redistribution. Third-party notices accompany their components.

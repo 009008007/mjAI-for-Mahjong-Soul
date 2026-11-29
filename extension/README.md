@@ -16,6 +16,12 @@ Run the extension checks with:
 node --test tests/*.test.cjs
 ```
 
+## Account and game-rule risks
+
+**Autoplay and real-time AI assistance may violate the rules or terms of your Mahjong Soul server and may lead to restrictions, suspension, or a permanent account ban.** Check the current rules for your server and any tournament before installing or using mjai, and decide whether to accept that risk. Practice mode does not necessarily exempt an account from those rules. The [Japanese server's terms](https://mahjongsoul.com/terms_of_service) apply to Japan; other servers can have different terms. mjai is an independent project, not an official Mahjong Soul product.
+
+**Chrome permission:** the extension declares `debugger` as a required permission at installation, even when autoplay is off. This is a powerful browser permission that can attach to and control tabs and access their data. The current implementation attaches to the game tab when trying the highlight-click fallback; Chrome may display a debugging banner. Review [Chrome's permissions documentation](https://developer.chrome.com/docs/extensions/reference/permissions-list) and install only an extension you trust. Unchecking autoplay does not revoke the extension permission; disable or remove the extension in Chrome to revoke its access.
+
 ## Green highlights
 
 When the bridge supplies an inferred tile position, the HUD marks it with a passive green outline. It can also mark an action button when the bridge supplies an action slot. If the position cannot be determined, the text suggestion remains visible without an outline. The default canvas layout is an estimate based on a 16:9 game view; check alignment before relying on it.

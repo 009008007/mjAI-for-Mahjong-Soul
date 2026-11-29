@@ -1,67 +1,70 @@
+> This guide describes the separate portable package, not the source repository.
+
 # mjai — macOS setup
 
 English · [简体中文](macos.zh-Hans.md) · [繁體中文](macos.zh-Hant.md)
 
-Everything needed to run the bridge and AI model is in this folder. The current package supports **Apple Silicon Macs (M1 or later) with macOS 14 or later** and Google Chrome. It does not run on Intel Macs, Windows or Linux. The model, Python runtime and ONNX Runtime are included; you do not need to install Python or Rust for normal use. Keep the whole folder together.
+mjai displays AI suggestions on Mahjong Soul's web page and offers opt-in autoplay, off by default. Requires **Apple Silicon Mac (M1 or later), macOS 14 or later and Google Chrome**. Intel Macs, Windows and Linux are not supported. The package includes the model, Python, ONNX Runtime, bridge and Chrome extension; normal use does not require Rust. Keep the whole folder together.
+
+## Account and game-rule risks
+
+**Autoplay and real-time AI assistance may violate the rules or terms of your Mahjong Soul server and may lead to restrictions, suspension, or a permanent account ban.** Check the current rules for your server and any tournament before installing or using mjai, and decide whether to accept that risk. Practice mode does not necessarily exempt an account from those rules. The [Japanese server's terms](https://mahjongsoul.com/terms_of_service) apply to Japan; other servers can have different terms. mjai is an independent project, not an official Mahjong Soul product.
+
+**Chrome permission:** the extension declares `debugger` as a required permission at installation, even when autoplay is off. This is a powerful browser permission that can attach to and control tabs and access their data. The current implementation attaches to the game tab when trying the highlight-click fallback; Chrome may display a debugging banner. Review [Chrome's permissions documentation](https://developer.chrome.com/docs/extensions/reference/permissions-list) and install only an extension you trust. Unchecking autoplay does not revoke the extension permission; disable or remove the extension in Chrome to revoke its access.
 
 ## First-time setup
 
-1. Copy the entire `mjAI_portable` folder to the Mac where you want to use it. Put it in its intended location before installing the extension; moving it later may require loading the extension again.
-2. Double-click **Start-mjai.command**. A Terminal window opens and checks the files and AI model. The check does not start a game.
-3. Choose **1**. If the extension has not been found, let the launcher open Chrome's Extensions page. Turn on **Developer mode**, click **Load unpacked**, and select the `extension` folder inside `mjAI_portable`.
-4. Return to the launcher and press **Return**. It will try to find and remember the extension ID. If it cannot, copy the ID from the Chrome extension card and paste it into the launcher once. Use the same Chrome profile when playing.
-5. Keep the launcher window open. In Chrome, open or reload your Mahjong Soul game page and start a standard four-player game. The HUD should appear in the top-right corner.
+1. Copy the entire `mjAI_portable` folder to its intended location and double-click `Start-mjai.command`.
+2. The launcher checks the environment and model. Choose **1**, then select a model or press Enter to use the last selection.
+3. Follow the prompt to Chrome's extensions page, enable **Developer mode**, choose **Load unpacked**, and select this package's `extension` folder. Review the `debugger` permission described above.
+4. Return to the launcher and press Enter. It tries to detect and save the extension ID; if detection fails, copy the ID from the extension card and paste it. Use the same Chrome profile for the game.
+5. Leave the launcher running, open or refresh Mahjong Soul and start a four-player game. If the HUD is missing, see troubleshooting below.
 
-**Testing on the original Mac:** if your previous Mahjong Soul AI HUD is still enabled, disable that old HUD extension in Chrome before loading this portable copy; otherwise both overlays may appear. The current extension is named **mjai HUD**. This does not require changing Clash or other extensions. Do not enable the old `Majsoul Intercept v6` Tampermonkey script: it redirects the game to an old server.
+Disable an older Mahjong Soul AI HUD extension to avoid duplicate overlays. Keep the obsolete `Majsoul Intercept v6` Tampermonkey script disabled: it redirects the game to an old server.
 
-## Normal use
+## Daily use, updates and stopping
 
-Double-click **Start-mjai.command**, choose **1**, leave the window open, and play. The ID is saved in `.mjai-settings.json` in this folder after setup. Choose **2** if you change Chrome profiles or reload the extension from a different folder. Choose **3** to rerun the environment check. Press **Control–C** in the launcher to stop the bridge.
+Open the launcher and choose **1**. Choose **2** to update the extension ID or **3** to rerun environment checks. After moving the package or changing Chrome profiles, reload `extension` and update the ID if needed. After updating extension files, reload the extension in Chrome and refresh the game page. Press **Control–C** in the launcher to stop the bridge.
 
-If another bridge already uses port 23410, close that bridge first. The launcher will not stop it automatically. A detected extension or saved ID does not prove it is connected: the live game must connect before a suggestion can appear.
+The ID and chosen model are saved locally in `.mjai-settings.json`. If port `23410` is already in use, close the other bridge first; the launcher will not stop it automatically. Finding the ID does not prove the game is connected: a suggestion requires live game-state data.
 
-## Green highlights
+## Temporary autoplay and highlight fallback
 
-A green outline can mark the recommended discard or action button. It uses an estimated standard game layout and tile order; verify the marked item against the text. If it is misaligned, select **Adjust highlight** on the HUD and align the yellow previews with the first tile and rightmost action button. Some multi-choice calls need an additional selection that is not highlighted.
+Autoplay is **off by default**. Checking **Enable autoplay** in the HUD allows the extension to attempt game operations based on AI recommendations, normally after a random **1–3 second** delay; it can act sooner if time is short. Unchecking blocks later automated submissions, but an operation already sent cannot be recalled. Manual actions or recoverable errors do not necessarily clear the checkbox; uncheck it yourself to stop and watch the screen.
 
-Use **語言 / 语言 / Language** in the HUD to choose Traditional Chinese, Simplified Chinese or English. The choice is saved in Chrome.
+The extension tries to match riichi discards and multiple chi choices to currently available operations, including red fives. If a discard or win is unconfirmed, it may use Chrome `debugger` to click the current visible green outline and await a game event; it may click a tile a second time to confirm. Neither the highlight nor fallback is **guaranteed**: game updates, latency, missing state, misalignment or input failure can cause a wrong or missed operation or a timeout. A decision may be skipped if its state cannot be verified. If the HUD reports an unconfirmed action, take over and check the game state; do not rely on autoplay unattended. Keep the game tab and launcher open and the computer awake. Consider testing only where the server rules permit; practice mode does not guarantee freedom from account risk.
 
-The HUD has independent **最佳牌顯示** and **危險牌顯示** checkboxes and a theme selector. Danger highlighting is off by default. On your discard turn, the bridge checks opponents' discards, open melds and known tile counts. High risk is red and medium risk is orange. Without riichi, a player with several open melds or many late-round discards can trigger a medium warning. The HUD shows the reason for the estimate. A recommended tile keeps its green outline with a colored warning symbol. Low risk has no outline.
+## HUD, suggestions and risk markers
 
-Drag the HUD title to move it. Use **−** and **+** to resize and **▾** to collapse the panel. Tile markers remain visible while the panel is collapsed. Chrome saves the layout and display preferences locally. Use **重設位置與大小** to restore the default layout.
+A green outline can mark the recommended discard, action button or an identifiable native multi-choice chi option; an unidentifiable choice may not get a highlight. Positions are estimated; check the text and tiles too. If misaligned, choose **Adjust highlight**, align the yellow previews to the first hand tile and the rightmost action button, and finish adjustment.
 
-### AI styles / AI 人格
+Recommendation and danger displays have independent switches. Danger markers are off by default: red means estimated high risk and orange medium risk, based on opponents' riichi, open melds, discards and visible tiles. A dangerous recommendation keeps a green outline with a colored warning. Unmarked tiles, genbutsu and suji do not guarantee safety.
 
-Use the HUD's **AI style / 風格** menu while playing a standard four-player game:
+Drag the HUD title to move, use − / + to resize and ▾ to collapse; tile markers remain visible while collapsed. Reset position and size in the HUD. Use **語言 / 语言 / Language** for Traditional Chinese, Simplified Chinese or English, and select black-green, white or pastel pink-blue themes. Chrome saves these preferences.
 
-- **Default · 預設**: the original Mortal decision.
-- **CallManiac · 副露速攻**: favors calls and discarding isolated terminals and honors. It checks each open call for a plausible yaku route and avoids increasing normal shanten; when near tenpai, it checks actual scoring waits. It takes an available win before calling.
-- **SuperTurtle · 防守**: after an opponent declares riichi or in the later game, favors safer-looking discards and discourages riichi and calls.
+## AI styles and intensity
 
-Set **Intensity / 強度** from 0 to 2 (default 1). At 0, all styles use the original Mortal decision. Settings are saved in Chrome; a change applies at the next decision. These are heuristic score adjustments, so they do not guarantee faster hands, a particular discard, or safety. A discarded tile is treated as genbutsu only against the riichi opponents who discarded it; suji is only a risk estimate and can still deal in.
+- **Default** uses the original Mortal decision.
+- **CallManiac** favors calls and isolated terminals/honors, checks plausible yaku routes and shanten, checks scoring waits near tenpai and takes a win first. Its conservative early-hand guard can miss valid yaku and cannot guarantee a future win.
+- **SuperTurtle** favors safer-looking discards and discourages riichi and calls after opposing riichi or in late game.
 
-CallManiac's early-hand guard recognizes yakuhai, tanyao and flush routes. It is intentionally conservative and may pass on other valid yaku. A prospective route depends on future draws and is not a guarantee of winning.
-
-## Troubleshooting
-
-- **No HUD:** verify that the portable extension is enabled in the Chrome profile you are using, leave the launcher running, and reload the game page. Use menu **2** if the extension ID changed.
-- **Another bridge is running:** stop its Terminal window, then choose **1** again. Do not stop unrelated applications.
-- **Game cannot load:** check the game connection and disable the obsolete `Majsoul Intercept v6` script if present. Your existing network/proxy configuration can remain on.
-- **Waiting for game state:** the bridge may need a complete round start or reconnect history. Reloading the game can request a fresh history; some missing or unsupported game states require waiting for a new round.
-- **Missing files / unsupported Mac:** copy the complete folder again or use a supported Mac. The bundled launcher will explain the check that failed. If macOS blocks a downloaded app, follow the macOS security prompt for this file.
-
-## Technical details
-
-The included bridge is the user's existing Rust project and model, repackaged. The original build used Rust/Cargo **1.99.0**; Rust source and `Cargo.lock` are included under `bridge/` and `Mortal/` for developers. Rebuilding requires a compatible Rust toolchain, Python development installation and Cargo dependencies; the prebuilt executable is the normal route. ONNX Runtime **1.22.0** and the supplied model are included. The model's provenance and license were not specified in the supplied files. Third-party notices are included with their components.
-
-The extension sends the game's relevant action and reconnect messages to the local bridge. It calculates the seat in the game page; login tokens are not forwarded. It retains the current round only in memory for reconnect recovery. The default listener is `127.0.0.1:23410` and accepts the configured Chrome extension origin.
+Intensity ranges from 0 to 2, default 1. At 0 all styles use the original Mortal decision. Changes apply at the next decision. These are heuristic preferences and do not guarantee speed or safety.
 
 ## Choose or import a model
 
-Choose 1, then select a model by number or press Enter to use the last selection. Choose A to import: drag an ONNX file into the terminal and press Enter. The launcher tests compatibility and stores a copy in `model/imported/`. It preserves existing models and remembers your choice. Select Q to return. Only self-contained compatible Mortal v4 ONNX models are supported.
+Choose launcher option **1**, select a model by number or press Enter for the last selection. Choose **A** to import: drag a self-contained ONNX file into the terminal and press Enter; **Q** returns. The launcher validates it and saves a copy under `model/imported/`, retaining existing models and remembering the choice. Only compatible self-contained Mortal v4 ONNX models are supported: `obs [1,1012,34]`, `mask [1,46]` → `q [1,46]`. If import fails, check the format, compatibility and file permissions.
 
-## Temporary autoplay
+## Troubleshooting
 
-Check **Enable autoplay** in the HUD to follow AI decisions; clear it to block all further automated submissions. Normally actions wait randomly for 1–3 seconds. When little time remains, a still-valid highlighted recommendation is sent immediately. If a discard or win is not confirmed in time, the extension uses Chrome’s debugger permission to click the current visible highlight. For discards, it can confirm the selected tile with a second click if the game has not yet sent an operation. The HUD reports confirmation from the game event. Chrome may briefly display a debugging notice. The checkbox stays enabled across manual moves and recoverable errors; a decision is skipped if its game state cannot be verified. A submission already sent cannot be recalled. Keep the game page open and the computer awake.
+- **No HUD or suggestion:** keep the launcher running, enable this package's extension in the same Chrome profile and refresh the game. Use menu **2** if the ID changed.
+- **Missing game state:** refresh to request reconnect history; if the game does not provide complete history or the state is unsupported, wait for a new round.
+- **Misaligned highlight / autoplay does nothing:** uncheck autoplay and take over first. Calibrate as above and check the game tab, launcher and permissions. The fallback may still fail; do not assume a discard or win was sent.
+- **Port in use:** stop the other mjai bridge before choosing **1** again; do not stop unrelated applications.
+- **Game will not load:** check network access and disable obsolete intercept scripts; existing proxy settings can remain enabled.
+- **Missing files / unsupported system:** extract the whole package again and inspect the launcher's checks. If macOS blocks a download, follow the system prompt for that file.
 
-Compatibility with live Mahjong Soul games still needs verification. Test riichi and multiple chi choices in a computer practice game first.
+## Local data, technical details and licenses
+
+The bridge listens on `127.0.0.1:23410` by default and restricts connections to the configured Chrome extension origin. The extension forwards game actions and recovery messages needed for suggestions, not login tokens; current-round history is held in memory for recovery. Consider this local data handling as well as the `debugger` permission above.
+
+Developers can find Rust sources and `Cargo.lock` under `bridge/` and `Mortal/`. The original build used Rust/Cargo 1.99.0; rebuilding also needs Python development libraries and Cargo dependencies. The macOS package includes ONNX Runtime 1.22.0. The supplied model's provenance and redistribution rights have not been established; verify your rights before use or redistribution. Third-party notices accompany their components.

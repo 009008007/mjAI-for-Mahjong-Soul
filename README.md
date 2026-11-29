@@ -10,6 +10,12 @@ portable package is intended for end users; see its setup guide.
 The macOS launcher source and [macOS package guide](docs/macos.md) are included;
 the launcher needs the separately supplied model and runtime files.
 
+## Account and game-rule risks
+
+**Autoplay and real-time AI assistance may violate the rules or terms of your Mahjong Soul server and may lead to restrictions, suspension, or a permanent account ban.** Check the current rules for your server and any tournament before installing or using mjai, and decide whether to accept that risk. Practice mode does not necessarily exempt an account from those rules. The [Japanese server's terms](https://mahjongsoul.com/terms_of_service) apply to Japan; other servers can have different terms. mjai is an independent project, not an official Mahjong Soul product.
+
+**Chrome permission:** the extension declares `debugger` as a required permission at installation, even when autoplay is off. This is a powerful browser permission that can attach to and control tabs and access their data. The current implementation attaches to the game tab when trying the highlight-click fallback; Chrome may display a debugging banner. Review [Chrome's permissions documentation](https://developer.chrome.com/docs/extensions/reference/permissions-list) and install only an extension you trust. Unchecking autoplay does not revoke the extension permission; disable or remove the extension in Chrome to revoke its access.
+
 ## Download and play
 
 Download the macOS or Windows portable package from the repository Releases page after a release is published. Extract the entire folder, then double-click `Start-mjai.command` on macOS or `Start-mjai.bat` on Windows. Choose **1** and select a model or import an ONNX file by dragging it into the terminal. Follow the Chrome extension prompts. Rust commands below are for developers building from source.
@@ -19,7 +25,7 @@ The source-code ZIP does not contain the bundled model, bridge or runtime.
 ## Features
 
 - Suggestions and green highlights, including exact native chi selections when identifiable.
-- Opt-in autoplay with a 1–3 second delay, riichi discard selection and a game-confirmed highlight fallback.
+- Opt-in autoplay with a 1–3 second delay, riichi discard selection and an attempted highlight fallback with game-event checks.
 - Optional red and orange warnings for high- and medium-risk tiles based on riichi, open melds and late-round discards, independently configurable from the recommendation highlight.
 - Black-green, white, and pastel pink-blue HUD themes, with saved position, scale and collapse state.
 - Default Mortal, CallManiac and SuperTurtle styles, with adjustable intensity.
@@ -29,6 +35,16 @@ The source-code ZIP does not contain the bundled model, bridge or runtime.
 CallManiac checks for plausible open-hand yaku routes; its early-hand guard is
 conservative and cannot guarantee a future win. Suji is a risk estimate, not a
 guarantee of safety. Highlight positions are estimated and may need adjustment.
+
+## Autoplay, model import and troubleshooting
+
+Autoplay is **off by default**. When checked in the HUD, the extension can send game operations based on the AI recommendation, normally after a random 1–3 second delay. If time is short, it may act sooner. Uncheck it to block later automated submissions; a game operation already sent cannot be recalled. Manual play or recoverable errors do not necessarily clear the checkbox. Keep the game tab and launcher open and the computer awake.
+
+The extension attempts to match riichi discards and chi choices, including red fives, to available game operations. When a discard or win is unconfirmed, it may attempt a click on the visible highlight and observe game events; this fallback can fail or be skipped. Game updates, incomplete state, latency, incorrectly aligned highlights and input failures can cause incorrect or missed actions. Multiple-choice highlights are shown only when a choice can be identified; do not assume every choice or result is confirmed. If you see an unconfirmed action, take over manually and check the game state.
+
+For portable packages choose launcher option **1**, select a model or choose **A** and drag a self-contained Mortal v4 ONNX file into the terminal. It is validated and copied to `model/imported/`; existing models are retained. The model interface is `obs [1,1012,34]`, `mask [1,46]` → `q [1,46]`.
+
+If the HUD is missing, check that the launcher is running, that the correct extension is enabled in the same Chrome profile, and reload the game. If the game state is incomplete, reload to request recovery or wait for a new round. If port `23410` is occupied, stop the other mjai bridge. Reload the extension and game page after updating extension files. For complete instructions, see the [macOS guide](docs/macos.md) and [Windows guide](docs/windows.en.md).
 
 ## Developer build and test on macOS
 
